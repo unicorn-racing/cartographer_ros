@@ -18,6 +18,10 @@ cmake_minimum_required(VERSION 3.5)
 project(cartographer_rviz)
 set(CMAKE_POSITION_INDEPENDENT_CODE TRUE)
 
+# Newer Abseil (LTS >= 2024) dropped the legacy unprefixed thread-safety
+# annotation macros used by Cartographer's headers. Force-include a compat shim.
+string(APPEND CMAKE_CXX_FLAGS " -include ${CMAKE_CURRENT_SOURCE_DIR}/../abseil_compat.h")
+
 find_package(ament_cmake REQUIRED)
 
 # Default to C++17

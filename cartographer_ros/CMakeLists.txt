@@ -17,6 +17,10 @@ cmake_minimum_required(VERSION 3.5)
 
 project(cartographer_ros)
 
+# Newer Abseil (LTS >= 2024) dropped the legacy unprefixed thread-safety
+# annotation macros used by Cartographer's headers. Force-include a compat shim.
+string(APPEND CMAKE_CXX_FLAGS " -include ${CMAKE_CURRENT_SOURCE_DIR}/../abseil_compat.h")
+
 find_package(ament_cmake REQUIRED)
 
 # Default to C++17
@@ -24,6 +28,13 @@ set(CMAKE_CXX_STANDARD 17)
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra)
+endif()
+
+# Allow multiple definitions of gflags.
+# `--allow-multiple-definition` is a GNU ld flag; Apple's ld (macOS) rejects it
+# as an unknown option, so only pass it where a GNU-compatible linker is used.
+if(NOT APPLE)
+  add_link_options(-Wl,--allow-multiple-definition)
 endif()
 
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
@@ -67,6 +78,7 @@ pkg_search_module(CAIRO REQUIRED cairo>=1.12.16)
 # Library
 add_library(${PROJECT_NAME} SHARED
   src/assets_writer.cpp
+  src/flags.cpp
   src/map_builder_bridge.cpp
   src/msg_conversion.cpp
   src/node_constants.cpp
